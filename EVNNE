@@ -1,0 +1,82 @@
+from google.colab import files
+uploaded = files.upload()
+
+import pandas as pd
+df = pd.read_excel("EVNNE.xlsx")
+
+df["類型"] = df["類型"].str.upper()
+df["成員"] = df["成員"].str.lower()
+df["最推成員"] = df["最推成員"].str.lower()
+
+print("歡迎來到恩布選擇器，今天想要看什麼呢？(請輸入代碼)")
+
+menu = {"1": "24EVNNE","2": "COVER","3": "EV-LOG","4": "EVNNE-ING","5": "MV","6": "SHOWCASE","7": "special plan","8": "練習室","9": "人物介紹"}
+
+members = {
+    "keita": "你查詢的是 Keita，隊內擔當隊長、主Rapper、Vocal",
+    "朴瀚彬": "你查詢的是 朴瀚彬，隊內擔當主舞、Vocal",
+    "李政縣": "你查詢的是 李政縣，隊內擔當Rapper、Vocal、門面",
+    "劉昇彥": "你查詢的是 劉昇彥，隊內擔當主唱",
+    "池允瑞": "你查詢的是 池允瑞，隊內擔當Vocal",
+    "文淨泫": "你查詢的是 文淨泫，隊內擔當Rapper",
+    "朴址厚": "你查詢的是 朴址厚，隊內擔當Rapper、老么、Dancer"}
+
+for key in menu:
+    print(f"{key}. {menu[key]}")
+
+mood = input("\n請輸入選項：").strip()
+
+if mood in menu:
+
+    if mood == "9":
+        print("\n帶你進入人物介紹模式！\n")
+
+        while True:
+            choice = input("請輸入成員（Keita / 朴瀚彬 / 李政縣 / 文淨泫 / 朴祉厚 / 劉昇彥 / 池允瑞）：").strip()
+            key = choice.lower()
+
+            if key in members:
+                print(members[key])
+                more = input("\n想了解他更多嗎？(y/n)：").strip().lower()
+
+                if more == "y":
+                    print("太好了，之後有時間再來跟你介紹!!")
+                    break
+                else:
+                    evnne = input("想了解其他成員嗎？(y/n)：").strip().lower()
+                    if evnne == "n":
+                        print("謝謝你!")
+                        break
+                    else:
+                        print("返回搜尋")
+
+            else:
+                print("無此成員，請再重新輸入")
+
+    else:
+        while True:
+            like = input("你最喜歡哪位成員呢：\n（Keita / 朴瀚彬 / 李政縣 / 文淨泫 / 朴祉厚 / 劉昇彥 / 池允瑞）:").strip().lower()
+
+            if like in members:
+                break
+            else:
+                print("請重新輸入")
+
+        print(f"\n你選擇的是：{like}")
+
+        result = df[
+            (df["類型"] == menu[mood].upper()) &
+            ((df["成員"].str.contains(like)) | (df["最推成員"].str.contains(like)) | (df["最推成員"] == "all")) ]
+
+        if not result.empty:
+            n = int(input("想看幾筆推薦呢？"))
+            best = result.sort_values(by="推薦程度", ascending=False).head(n)
+
+            if len(best) < n:
+              print("\n資料不足，僅能呈現", len(best), "筆資料")
+            for i, row in best.iterrows():
+             print("為你推薦：")
+             print(f"推薦影片：{row['內容名稱']}")
+             print(f"推薦指數：{row['推薦程度']}")
+             print(f"連結：{row['連結']}")
+             print(f"重點內容：{row['重點內容']}")
